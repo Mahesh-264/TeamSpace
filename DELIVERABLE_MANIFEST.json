@@ -1,0 +1,7 @@
+{
+  "project": "TeamSpace",
+  "release": "1.0.0-predeployment-mvp",
+  "generated_on": "2026-12-05",
+  "source_files": 33,
+  "verification": "Source package generated. Maven and npm builds were not executed in this environment."
+}

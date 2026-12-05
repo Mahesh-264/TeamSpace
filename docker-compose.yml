@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: teamspace-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: teamspace_db
+      POSTGRES_USER: teamspace
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-teamspace_dev_password}
+    ports:
+      - "5434:5432"
+    volumes:
+      - teamspace_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U teamspace -d teamspace_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+volumes:
+  teamspace_postgres_data:
