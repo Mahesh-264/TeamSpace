@@ -1,85 +1,66 @@
-# TeamSpace — Pre-deployment MVP
+# TeamSpace
 
-A local-first multi-tenant project management SaaS starter.
+TeamSpace is an existing React and Spring Boot MVP for multi-tenant project tracking. Current capabilities are registration/login, owner workspace creation, tenant-scoped projects and tasks, basic status changes, task assignment fields/API, and route-preserving navigation. It is not yet the complete SaaS described in the product brief; see [API_DOCUMENTATION.md](API_DOCUMENTATION.md) and [DEPLOYMENT.md](DEPLOYMENT.md) for implemented scope and gaps.
 
 ## Stack
-- React + TypeScript + Vite + Tailwind CSS
-- Java 21 + Spring Boot 3.5.x
-- PostgreSQL 17 + Flyway + Spring Data JPA
-- Spring Security + JWT + BCrypt
-- Docker Compose
 
-## Included functionality
-- User registration creates a user and an owner organization
-- Login returns a JWT and organization memberships
-- Organization membership verification on tenant-scoped endpoints
-- Project create/list/get/update/delete
-- Task create/list/update/delete and status transitions
-- Premium responsive dark/light frontend
-- PostgreSQL migration, local Docker setup, API docs and pre-deployment checklist
-
-This is an MVP source deliverable, not a production-certified SaaS. Team invitations, granular role permissions, refresh-token rotation, email verification, password reset, attachments, comments, sprints, notifications, audit history and production deployment are future work. Review `docs/PRE_DEPLOYMENT_CHECKLIST.md` before any public deployment.
+- React 18, TypeScript, Vite, React Router, Axios
+- Java 21, Spring Boot 3.5, Spring Security, Spring Data JPA, JWT
+- PostgreSQL 17, Flyway, Docker Compose
 
 ## Requirements
-Java 21, Node.js 20.19+ or 22.12+, npm, Docker Desktop.
 
-## Start database
-From the TeamSpace root:
+Java 21, Node.js 20.19+ or 22.12+, npm, and Docker Desktop.
+
+## Local development
+
+From the repository root, start PostgreSQL:
+
 ```powershell
 docker compose up -d postgres
 docker compose ps
 ```
 
-## Start backend
+Run the backend in a PowerShell terminal:
+
 ```powershell
 cd backend
-$env:DB_URL="jdbc:postgresql://localhost:5434/teamspace_db"
-$env:DB_USERNAME="teamspace"
-$env:DB_PASSWORD="teamspace_dev_password"
-$env:JWT_SECRET="replace-with-a-random-secret-of-at-least-32-bytes"
+$env:DB_URL = "jdbc:postgresql://localhost:5434/teamspace_db"
+$env:DB_USERNAME = "teamspace"
+$env:DB_PASSWORD = "teamspace_dev_password"
+$env:JWT_SECRET = "replace-with-at-least-32-random-bytes"
 .\mvnw.cmd spring-boot:run
 ```
-API: http://localhost:8081  
-Health: http://localhost:8081/actuator/health
 
-## Start frontend (new terminal)
+Run the frontend in another terminal:
+
 ```powershell
 cd frontend
-Copy-Item .env.example .env
-npm install
+npm ci
 npm run dev
 ```
-UI: http://localhost:5174
 
-## Build verification
+Open http://localhost:5174. Vite proxies `/api` to the backend at http://localhost:8081. Flyway runs migrations on backend startup. Health is at http://localhost:8081/actuator/health.
+
+## Verification
+
 ```powershell
-cd backend
+cd frontend
+npm run build
+cd ..\backend
 .\mvnw.cmd test
 .\mvnw.cmd clean package
 ```
-In another terminal:
-```powershell
-cd frontend
-npm install
-npm run build
-```
 
-## Register
-POST `/api/auth/register`
-```json
-{"name":"Demo User","email":"demo@example.com","password":"ChangeThisPassword123!","organizationName":"Demo Workspace"}
-```
-Registration requires a password of at least 12 characters. Use the returned token as `Authorization: Bearer <token>` and returned organization ID as `X-Organization-Id`.
+The Spring context test requires a reachable PostgreSQL instance compatible with the JVM timezone. The local database credentials above match `docker-compose.yml`.
 
-## API
-- POST `/api/auth/register`
-- POST `/api/auth/login`
-- GET `/api/me`
-- GET `/api/organizations`
-- GET/POST `/api/projects`
-- GET/PATCH/DELETE `/api/projects/{id}`
-- GET/POST `/api/projects/{projectId}/tasks`
-- PATCH/DELETE `/api/tasks/{id}`
+## Tenant model
 
-## Tenant isolation
-The `X-Organization-Id` header selects the active organization but is not authorization. The backend verifies membership for the authenticated user. Tenant-owned repository queries include organization ID. Test with two separate users/organizations before deployment.
+JWT identifies the user. `X-Organization-Id` selects the current workspace but grants no access by itself: tenant-scoped endpoints verify that the authenticated user is a member and scope project/task queries by organization. The selected organization is stored in browser local storage and survives refresh. Never treat this header as trusted authorization.
+
+## API and deployment
+
+- [API_DOCUMENTATION.md](API_DOCUMENTATION.md)
+- [DEPLOYMENT.md](DEPLOYMENT.md)
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- [docs/PRE_DEPLOYMENT_CHECKLIST.md](docs/PRE_DEPLOYMENT_CHECKLIST.md)

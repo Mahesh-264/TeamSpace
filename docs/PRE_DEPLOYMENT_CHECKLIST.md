@@ -1,35 +1,31 @@
-# Pre-deployment checklist — required before public hosting
+# Pre-deployment checklist
 
-## Security
-- [ ] Replace the local JWT secret with >=256 bits of random secret material.
-- [ ] Store secrets in a production secret manager; never commit `.env`.
-- [ ] HTTPS end-to-end and trusted proxy configuration.
-- [ ] Decide secure browser token storage; localStorage is used only for this MVP.
-- [ ] Add refresh-token rotation/revocation, email verification, password reset and optional MFA.
-- [ ] Add login/API rate limiting and abuse protection.
-- [ ] Add authorization tests for all tenant endpoints and role levels.
-- [ ] Consider PostgreSQL row-level security as defense in depth.
-- [ ] Review CORS origins and headers for production.
+The current codebase is an MVP and does not satisfy the requested SaaS acceptance criteria. Treat all unchecked items as required release work.
 
-## Reliability
-- [ ] Production database, automated backups and restore drill.
-- [ ] Structured logs, metrics, tracing and alerting.
-- [ ] Pagination, filtering, query limits and database query-plan review.
-- [ ] Connection pool/resource limits, graceful shutdown and readiness probes.
-- [ ] Dependency/container vulnerability scanning.
+## Implemented in this repository
 
-## Product
-- [ ] Invitations and member management.
-- [ ] Granular role matrix and project membership.
-- [ ] Validate task assignees are members of the same organization.
-- [ ] Comments, attachments, notifications, audit history and sprints.
-- [ ] Search, pagination, analytics, accessibility and responsive QA.
-- [ ] Privacy policy, terms, retention and deletion workflows.
+- [x] JWT authentication, BCrypt password hashing and protected API routes
+- [x] Shared-schema organization discriminator and backend membership checks
+- [x] Tenant-filtered project/task reads and role-gated writes
+- [x] Same-organization task assignment validation and assignment cleanup on member removal
+- [x] Additive Flyway migration with composite project/organization constraint and indexes
+- [x] Production profile with required JWT/database/CORS secrets
+- [x] SPA hosting fallback, container health checks and deployment/backup instructions
+- [x] Frontend production build and backend context test (requires UTC test JVM in this environment)
 
-## Release
-- [ ] Backend tests and package build pass.
-- [ ] Frontend production build passes.
-- [ ] Test cross-tenant access with two independent organizations.
-- [ ] Test invalid/expired JWT and non-member organization access.
-- [ ] Test Flyway migration on empty DB and restored backup.
-- [ ] Verify production environment variables, rollback and incident plan.
+## Required before public deployment
+
+- [ ] Complete invitation workflow, secure tokens, SMTP delivery and invitation acceptance tests
+- [ ] Implement email verification, password reset, refresh-token rotation/revocation and account recovery
+- [ ] Replace localStorage bearer token storage with a reviewed secure browser session strategy
+- [ ] Add API rate limiting, abuse protection and a complete role/authorization test matrix
+- [ ] Add project membership/permissions and test cross-organization isolation through manipulated IDs
+- [ ] Implement comments, attachment storage/access, activity, notifications, sprints, search and reports
+- [ ] Add integration tests for registration/login, org/member changes, task CRUD/assignment and tenant isolation
+- [ ] Add OpenAPI/Swagger generation and API contract checks
+- [ ] Configure an actual SMTP provider if email features are enabled; this release sends no email
+- [ ] Provision production secrets, HTTPS reverse proxy, monitoring, alerting, encrypted off-host backups and a restore drill
+- [ ] Scan dependencies and container images; review privacy, retention, deletion and incident-response requirements
+- [ ] Deploy to staging and exercise the two-user workflow, nested-route refresh, browser history and persistent data before production
+
+The production Compose file and sample environment variables prepare a portable deployment shape; they do not constitute a completed or verified production deployment.

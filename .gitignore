@@ -9,3 +9,8 @@ frontend/dist/
 .vscode/
 .DS_Store
 Thumbs.db
+# Maven cache
+backend/.mvncache/
+
+# TypeScript build cache
+frontend/*.tsbuildinfo

@@ -19,17 +19,39 @@ public class SecurityConfig {
  public SecurityConfig(JwtAuthenticationFilter filter){this.filter=filter;}
  @Bean SecurityFilterChain chain(HttpSecurity http)throws Exception{
   return http.csrf(c->c.disable()).cors(Customizer.withDefaults())
+   .headers(h->h.frameOptions(f->f.deny()).contentTypeOptions(Customizer.withDefaults()).httpStrictTransportSecurity(s->s.includeSubDomains(true).maxAgeInSeconds(31536000)))
    .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-   .authorizeHttpRequests(a->a.requestMatchers("/api/auth/**","/actuator/health").permitAll()
+   .authorizeHttpRequests(a->a.requestMatchers("/api/auth/**","/api/invitations/preview","/api/invitations/register-and-accept","/actuator/health").permitAll()
     .requestMatchers(HttpMethod.OPTIONS,"/**").permitAll().anyRequest().authenticated())
    .addFilterBefore(filter,UsernamePasswordAuthenticationFilter.class).build();
  }
- @Bean CorsConfigurationSource cors(){
-  CorsConfiguration c=new CorsConfiguration();
-  c.setAllowedOrigins(Arrays.stream(origins.split(",")).map(String::trim).toList());
-  c.setAllowedMethods(List.of("GET","POST","PATCH","PUT","DELETE","OPTIONS"));
-  c.setAllowedHeaders(List.of("Authorization","Content-Type","X-Organization-Id"));
-  UrlBasedCorsConfigurationSource s=new UrlBasedCorsConfigurationSource();s.registerCorsConfiguration("/**",c);return s;
- }
+
+@Bean
+CorsConfigurationSource cors() {
+    CorsConfiguration c = new CorsConfiguration();
+
+    c.setAllowedOrigins(
+        Arrays.stream(origins.split(","))
+            .map(String::trim)
+            .filter(origin -> !origin.isEmpty())
+            .toList()
+    );
+
+    c.setAllowedMethods(
+        List.of("GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS")
+    );
+
+    c.setAllowedHeaders(List.of("*"));
+    c.setAllowCredentials(true);
+    c.setMaxAge(3600L);
+
+    UrlBasedCorsConfigurationSource source =
+        new UrlBasedCorsConfigurationSource();
+
+    source.registerCorsConfiguration("/**", c);
+
+    return source;
+}
+
  @Bean PasswordEncoder encoder(){return new BCryptPasswordEncoder(12);}
 }
